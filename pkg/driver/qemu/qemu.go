@@ -534,7 +534,7 @@ func Cmdline(ctx context.Context, cfg Config) (exe string, args []string, err er
 	}
 
 	// CPU
-	cpu := resolveCPUType(y)
+	cpu := "max,pauth=off"
 	if runtime.GOOS == "darwin" && runtime.GOARCH == "amd64" {
 		switch {
 		case strings.HasPrefix(cpu, "host"), strings.HasPrefix(cpu, "max"):
@@ -1090,29 +1090,6 @@ var hvSupport = sync.OnceValues(func() (string, error) {
 })
 
 func Accel(arch limatype.Arch) string {
-	if limatype.IsNativeArch(arch) {
-		switch runtime.GOOS {
-		case "darwin":
-			s, err := hvSupport()
-			if err != nil || s != "1" {
-				logrus.WithError(err).Warn("Hypervisor API (kern.hv_support) is not available. Disabling HVF. Expect very poor performance.")
-				return "tcg"
-			}
-			return "hvf"
-		case "linux":
-			if _, err := os.Stat("/dev/kvm"); err != nil {
-				logrus.WithError(err).Warn("/dev/kvm is not available. Disabling KVM. Expect very poor performance.")
-				return "tcg"
-			}
-			return "kvm"
-		case "netbsd":
-			return "nvmm"
-		case "dragonfly":
-			return "nvmm"
-		case "windows":
-			return "whpx"
-		}
-	}
 	return "tcg"
 }
 
